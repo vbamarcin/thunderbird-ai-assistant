@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; min-width: 210px; padding: 6px; background: #fff; color: #222; }
+    .section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #999; padding: 6px 8px 3px; letter-spacing: 0.5px; }
+    button { display: block; width: 100%; padding: 7px 12px; text-align: left; border: none; background: none; cursor: pointer; border-radius: 4px; font-size: 13px; color: #222; font-family: inherit; }
+    button:hover { background: #f0f4ff; color: #0a84ff; }
+    .divider { border: none; border-top: 1px solid #eee; margin: 4px 0; }
+    #error { display: none; color: #cc2200; font-size: 12px; padding: 6px 10px; background: #fff3f3; border-radius: 4px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="section-label" id="lbl-rewrite">Przepisz zaznaczony tekst</div>
+  <div id="styles-list"></div>
+  <hr class="divider">
+  <button id="btn-write">✨ Napisz za mnie...</button>
+  <button id="btn-translate">🌐 Tłumacz email...</button>
+  <hr class="divider">
+  <button id="btn-settings">⚙ Ustawienia</button>
+  <div id="error"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

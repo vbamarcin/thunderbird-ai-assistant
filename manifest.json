@@ -1,0 +1,42 @@
+{
+  "manifest_version": 2,
+  "name": "AI Email Assistant",
+  "version": "0.3.0",
+  "description": "Redaguj i pisz emaile za pomocą AI — OpenAI, Anthropic, Gemini, Grok, Groq, OpenRouter, Ollama",
+  "author": "mkraszew@gmail.com",
+  "default_locale": "pl",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ai-email-assistant@mkraszew",
+      "strict_min_version": "115.0"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "64": "icons/icon-64.png"
+  },
+
+  "background": {
+    "scripts": ["ai-client.js", "background.js"]
+  },
+
+  "compose_action": {
+    "default_title": "__MSG_ext_name__",
+    "default_icon": "icons/icon-32.png",
+    "default_popup": "popup/popup.html"
+  },
+
+  "permissions": [
+    "compose",
+    "storage"
+  ],
+
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
+}

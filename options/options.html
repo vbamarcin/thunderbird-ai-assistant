@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Email Assistant — Ustawienia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; padding: 0; background: #f5f7fa; color: #222; max-width: 860px; margin: 0 auto; }
+    .tabs { display: flex; background: #fff; border-bottom: 2px solid #e5e7eb; padding: 0 24px; }
+    .tab { padding: 14px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: #0a84ff; border-bottom-color: #0a84ff; }
+    .tab-content { display: none; padding: 24px; }
+    .tab-content.active { display: block; }
+    h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #111; }
+    h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #333; }
+    .provider-block { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .field label { font-size: 12px; font-weight: 600; color: #555; min-width: 100px; }
+    .field input[type="text"], .field input[type="password"] { flex: 1; padding: 7px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+    .field input:focus { outline: none; border-color: #0a84ff; }
+    .btn { padding: 7px 14px; border-radius: 5px; cursor: pointer; border: 1px solid #ccc; font-size: 13px; font-family: inherit; background: #f5f5f5; }
+    .btn-primary { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+    .btn-danger  { background: #fff; color: #cc2200; border-color: #ffb3a3; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .test-result { font-size: 12px; }
+    .test-ok  { color: #00a854; }
+    .test-err { color: #cc2200; }
+    .style-row { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 8px; }
+    .style-row-header { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .style-name { flex: 1; padding: 6px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+    .style-prompt { width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; font-family: inherit; resize: vertical; }
+    #save-bar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 14px 24px; display: flex; gap: 10px; align-items: center; }
+    #save-status { color: #00a854; font-size: 13px; }
+    .section-opt { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    .opt-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+    .opt-row:last-child { border-bottom: none; }
+    .opt-label { flex: 1; font-size: 13px; }
+    .opt-desc { font-size: 11px; color: #888; margin-top: 2px; }
+    .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #ccc; border-radius: 22px; cursor: pointer; transition: 0.2s; }
+    .slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+    input:checked + .slider { background: #0a84ff; }
+    input:checked + .slider:before { transform: translateX(18px); }
+    .history-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 8px; }
+    .history-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .badge-rewrite { background: #e8f0fe; color: #1a56db; }
+    .badge-write { background: #e6f4ea; color: #137333; }
+    .badge-translate { background: #fef3c7; color: #92400e; }
+    .history-time { font-size: 11px; color: #888; }
+    .history-empty { text-align: center; padding: 32px; color: #888; font-size: 13px; }
+    #active-provider { padding: 7px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab active" data-tab="providers">🔑 Dostawcy AI</div>
+    <div class="tab" data-tab="styles">🎨 Style</div>
+    <div class="tab" data-tab="history">📋 Historia</div>
+    <div class="tab" data-tab="advanced">⚙ Zaawansowane</div>
+  </div>
+
+  <div class="tab-content active" id="tab-providers-content">
+    <h2>Dostawcy AI</h2>
+    <label for="active-provider" style="font-size:12px;font-weight:600;color:#555;margin-bottom:4px;display:block">Aktywny dostawca:</label>
+    <select id="active-provider">
+      <option value="openai">OpenAI (GPT)</option>
+      <option value="anthropic">Anthropic (Claude)</option>
+      <option value="gemini">Google (Gemini)</option>
+      <option value="grok">xAI (Grok)</option>
+      <option value="groq">Groq</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="ollama">Ollama (lokalny)</option>
+    </select>
+    <div id="providers-list"></div>
+  </div>
+
+  <div class="tab-content" id="tab-styles-content">
+    <h2>Style pisania</h2>
+    <div id="styles-list"></div>
+    <button class="btn" id="btn-add-style" style="margin-top:8px">+ Dodaj styl</button>
+  </div>
+
+  <div class="tab-content" id="tab-history-content">
+    <h2>Historia (ostatnie 50)</h2>
+    <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center">
+      <span id="history-count" style="font-size:13px;color:#666"></span>
+      <button class="btn btn-danger btn-sm" id="btn-clear-history">🗑 Wyczyść</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <div class="tab-content" id="tab-advanced-content">
+    <h2>Zaawansowane</h2>
+    <div class="section-opt">
+      <h3>Synchronizacja stylów</h3>
+      <div class="opt-row">
+        <div>
+          <div class="opt-label">Synchronizuj style przez Thunderbird Sync</div>
+          <div class="opt-desc">Style będą dostępne na wszystkich urządzeniach zalogowanych na to konto Thunderbird</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-sync"><span class="slider"></span></label>
+      </div>
+    </div>
+    <div class="section-opt">
+      <h3>Szyfrowanie kluczy API</h3>
+      <div class="opt-row">
+        <div>
+          <div class="opt-label">Szyfruj klucze API (AES-256-GCM)</div>
+          <div class="opt-desc">Klucze są szyfrowane lokalnie. Klucz szyfrowania jest generowany per-sesję.</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-encrypt"><span class="slider"></span></label>
+      </div>
+      <div id="encrypt-note" style="display:none;font-size:12px;color:#666;margin-top:8px;padding:8px;background:#f0f8ff;border-radius:4px">
+        ⚠️ Po włączeniu szyfrowania wprowadź ponownie klucze API i zapisz.
+      </div>
+    </div>
+    <div class="section-opt">
+      <h3>Informacje</h3>
+      <div class="opt-row">
+        <div class="opt-label">Wykryty język interfejsu</div>
+        <span id="detected-lang" style="font-size:13px;color:#555;font-weight:600"></span>
+      </div>
+      <div class="opt-row">
+        <div class="opt-label">Wersja wtyczki</div>
+        <span style="font-size:13px;color:#555;font-weight:600">0.3.0</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="save-bar">
+    <button class="btn btn-primary" id="btn-save">💾 Zapisz</button>
+    <span id="save-status"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
