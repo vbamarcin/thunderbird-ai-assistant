@@ -80,7 +80,15 @@ document.getElementById("loading-text").textContent  = t("Generuję...", "Genera
           rewrittenEl.textContent = lastResult;
           rewrittenEl.scrollTop = rewrittenEl.scrollHeight;
         }
-        if (msg.type === "DONE") { resolve(); port.disconnect(); }
+        if (msg.type === "DONE") {
+          if (msg.usage) {
+            const u = msg.usage;
+            const bar = document.getElementById("usage-bar");
+            bar.textContent = `${u.inp}↑ ${u.out}↓ tokenów${u.cost ? ` · ${u.cost}` : ""}`;
+            bar.style.display = "block";
+          }
+          resolve(); port.disconnect();
+        }
         if (msg.type === "ERROR") { reject(new Error(msg.message)); port.disconnect(); }
       });
 

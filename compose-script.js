@@ -137,6 +137,20 @@
       insertAtCursor(msg.text);
       return Promise.resolve({ success: true });
     }
+
+    if (msg.type === "SET_SUBJECT") {
+      const f =
+        document.querySelector("#msgSubject") ||
+        document.querySelector("input[id*='subject']") ||
+        document.querySelector("input[name='subject']");
+      if (f) {
+        f.value = msg.text;
+        f.dispatchEvent(new Event("input",  { bubbles: true }));
+        f.dispatchEvent(new Event("change", { bubbles: true }));
+        return Promise.resolve({ success: true });
+      }
+      return Promise.resolve({ success: false });
+    }
   });
 
   console.log("AI Email Assistant: compose-script zaladowany.");

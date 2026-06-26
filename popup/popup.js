@@ -76,6 +76,17 @@ async function getComposeTabId() {
     window.close();
   });
 
+  document.getElementById("btn-subject").addEventListener("click", async () => {
+    const tabId = await getComposeTabId();
+    if (!tabId) { showError(t("Otwórz okno nowej wiadomości.", "Open a compose window first.")); return; }
+    let context;
+    try { context = await messenger.tabs.sendMessage(tabId, { type: "GET_CONTEXT" }); }
+    catch (e) { showError(t("Błąd komunikacji.", "Communication error.")); return; }
+    await messenger.storage.local.set({ _pending: { mode: "subject", tabId, body: context?.fullBody || "", subject: context?.subject || "" } });
+    await messenger.windows.create({ url: "../subject-popup/subject.html", type: "popup", width: 520, height: 380 });
+    window.close();
+  });
+
   document.getElementById("btn-settings").addEventListener("click", () => {
     messenger.runtime.openOptionsPage();
     window.close();

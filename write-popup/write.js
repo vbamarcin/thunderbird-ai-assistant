@@ -82,7 +82,14 @@ const t = (pl, en) => lang === "pl" ? pl : en;
           resultTextEl.textContent = lastResult;
           resultTextEl.scrollTop = resultTextEl.scrollHeight;
         }
-        if (msg.type === "DONE") { resolve(); port.disconnect(); }
+        if (msg.type === "DONE") {
+          if (msg.usage) {
+            const u = msg.usage;
+            const bar = document.getElementById("usage-bar");
+            if (bar) { bar.textContent = `${u.inp}↑ ${u.out}↓ tokenów${u.cost ? ` · ${u.cost}` : ""}`; bar.style.display = "block"; }
+          }
+          resolve(); port.disconnect();
+        }
         if (msg.type === "ERROR") { reject(new Error(msg.message)); port.disconnect(); }
       });
 

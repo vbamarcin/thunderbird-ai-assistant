@@ -9,31 +9,6 @@ const DEFAULT_STYLES = [
 
 const MAX_HISTORY = 50;
 
-// ── INIT ──────────────────────────────────────────────────────────────────────
-
-async function init() {
-  const data = await messenger.storage.local.get({ styles: null, activeProvider: null });
-  if (!data.styles || data.styles.length === 0) {
-    await messenger.storage.local.set({ styles: DEFAULT_STYLES });
-  }
-  if (!data.activeProvider) {
-    await messenger.storage.local.set({
-      activeProvider: "openai",
-      providers: {
-        openai:     { apiKey: "", model: "gpt-4o-mini" },
-        anthropic:  { apiKey: "", model: "claude-haiku-4-5-20251001" },
-        gemini:     { apiKey: "", model: "gemini-1.5-flash" },
-        grok:       { apiKey: "", model: "grok-2" },
-        groq:       { apiKey: "", model: "llama-3.3-70b-versatile" },
-        openrouter: { apiKey: "", model: "openai/gpt-4o-mini" },
-        ollama:     { apiKey: "", model: "llama3.2" }
-      }
-    });
-  }
-  await messenger.composeScripts.register({ js: [{ file: "compose-script.js" }] });
-  console.log("AI Email Assistant: gotowy.");
-}
-
 // ── HISTORY ───────────────────────────────────────────────────────────────────
 
 async function saveHistory(entry) {
@@ -88,10 +63,16 @@ messenger.runtime.onConnect.addListener(port => {
       const cfg = providers[providerId] || {};
       const apiKey = await resolveApiKey(cfg.apiKey);
 
+      let usageData = null;
       for await (const chunk of callAIStream({ providerId, apiKey, model, systemPrompt, userMessage })) {
+        if (chunk && typeof chunk === "object" && chunk.__usage) {
+          usageData = chunk.__usage;
+          continue;
+        }
         try { port.postMessage({ type: "CHUNK", text: chunk }); } catch { break; }
       }
-      port.postMessage({ type: "DONE" });
+      const usageFormatted = usageData ? formatUsage(providerId, model, usageData) : null;
+      port.postMessage({ type: "DONE", usage: usageFormatted });
 
       // Save to history
       if (historyEntry) await saveHistory(historyEntry);
@@ -153,5 +134,100 @@ messenger.runtime.onMessage.addListener(async (msg) => {
     return { success: true };
   }
 });
+
+// ── CONTEXT MENU ─────────────────────────────────────────────────────────────
+
+async function buildContextMenu() {
+  await messenger.menus.removeAll();
+
+  const { styles = [] } = await messenger.storage.local.get({ styles: [] });
+
+  messenger.menus.create({ id: "ai-separator-top", type: "separator", contexts: ["compose_body"] });
+
+  styles.forEach(style => {
+    messenger.menus.create({
+      id: `ctx-rewrite-${style.id}`,
+      title: `AI: ✏ Przepisz — ${style.name}`,
+      contexts: ["compose_body"]
+    });
+  });
+
+  messenger.menus.create({ id: "ctx-separator-1", type: "separator", contexts: ["compose_body"] });
+  messenger.menus.create({ id: "ctx-write",     title: "AI: ✨ Napisz za mnie...",     contexts: ["compose_body"] });
+  messenger.menus.create({ id: "ctx-translate", title: "AI: 🌐 Tłumacz...",            contexts: ["compose_body"] });
+  messenger.menus.create({ id: "ctx-subject",   title: "AI: 💡 Zaproponuj temat...",  contexts: ["compose_body"] });
+  messenger.menus.create({ id: "ctx-separator-2", type: "separator", contexts: ["compose_body"] });
+  messenger.menus.create({ id: "ctx-settings",  title: "AI: ⚙ Ustawienia",            contexts: ["compose_body"] });
+}
+
+messenger.menus.onClicked.addListener(async (info, tab) => {
+  const tabId = tab?.id;
+  if (!tabId) return;
+
+  let context;
+  try { context = await messenger.tabs.sendMessage(tabId, { type: "GET_CONTEXT" }); } catch {}
+
+  const menuId = String(info.menuItemId);
+
+  if (menuId.startsWith("ctx-rewrite-")) {
+    const styleId = menuId.replace("ctx-rewrite-", "");
+    if (!context?.hasSelection) return;
+    await messenger.storage.local.set({ _pending: { mode: "rewrite", styleId, context, tabId } });
+    messenger.windows.create({ url: "result-popup/result.html", type: "popup", width: 720, height: 680 });
+    return;
+  }
+
+  if (menuId === "ctx-write") {
+    await messenger.storage.local.set({ _pending: { mode: "write", tabId } });
+    messenger.windows.create({ url: "write-popup/write.html", type: "popup", width: 640, height: 640 });
+    return;
+  }
+
+  if (menuId === "ctx-translate") {
+    const text = context?.selectedText || context?.fullBody || "";
+    if (!text.trim()) return;
+    await messenger.storage.local.set({ _pending: { mode: "translate", text, tabId } });
+    messenger.windows.create({ url: "translate-popup/translate.html", type: "popup", width: 540, height: 400 });
+    return;
+  }
+
+  if (menuId === "ctx-subject") {
+    await messenger.storage.local.set({ _pending: { mode: "subject", tabId, body: context?.fullBody || "", subject: context?.subject || "" } });
+    messenger.windows.create({ url: "subject-popup/subject.html", type: "popup", width: 520, height: 380 });
+    return;
+  }
+
+  if (menuId === "ctx-settings") {
+    messenger.runtime.openOptionsPage();
+  }
+});
+
+messenger.storage.onChanged.addListener(changes => {
+  if ("styles" in changes) buildContextMenu();
+});
+
+async function init() {
+  const data = await messenger.storage.local.get({ styles: null, activeProvider: null });
+  if (!data.styles || data.styles.length === 0) {
+    await messenger.storage.local.set({ styles: DEFAULT_STYLES });
+  }
+  if (!data.activeProvider) {
+    await messenger.storage.local.set({
+      activeProvider: "openai",
+      providers: {
+        openai:     { apiKey: "", model: "gpt-4o-mini" },
+        anthropic:  { apiKey: "", model: "claude-haiku-4-5-20251001" },
+        gemini:     { apiKey: "", model: "gemini-1.5-flash" },
+        grok:       { apiKey: "", model: "grok-2" },
+        groq:       { apiKey: "", model: "llama-3.3-70b-versatile" },
+        openrouter: { apiKey: "", model: "openai/gpt-4o-mini" },
+        ollama:     { apiKey: "", model: "llama3.2" }
+      }
+    });
+  }
+  await messenger.composeScripts.register({ js: [{ file: "compose-script.js" }] });
+  await buildContextMenu();
+  console.log("AI Email Assistant: gotowy.");
+}
 
 init();

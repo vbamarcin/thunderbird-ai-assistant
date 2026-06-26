@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>AI — Temat wiadomości</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; padding: 16px; width: 500px; background: #fafafa; color: #222; }
+    h3 { font-size: 15px; margin-bottom: 14px; color: #333; }
+    #btn-generate { width: 100%; padding: 10px; background: #0a84ff; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 14px; font-family: inherit; }
+    #btn-generate:hover { background: #0070e0; }
+    #btn-generate:disabled { background: #aaa; cursor: not-allowed; }
+    .label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #888; margin-bottom: 8px; letter-spacing: 0.4px; }
+    .suggestion { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; font-size: 14px; line-height: 1.4; transition: border-color 0.15s, background 0.15s; }
+    .suggestion:hover { border-color: #0a84ff; background: #f0f4ff; color: #0a84ff; }
+    #suggestions { display: none; }
+    #loading { display: none; text-align: center; padding: 20px; color: #666; font-size: 13px; }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #ddd; border-top-color: #0a84ff; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #error { display: none; background: #fff3f3; border: 1px solid #ffb3b3; border-radius: 6px; padding: 12px; color: #cc2200; font-size: 13px; margin-top: 8px; }
+    .hint { font-size: 12px; color: #888; margin-top: 10px; text-align: center; }
+    #usage-bar { font-size: 11px; color: #aaa; text-align: right; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h3>💡 Zaproponuj temat wiadomości</h3>
+  <button id="btn-generate">Generuj propozycje ✨</button>
+  <div id="loading"><span class="spinner"></span>Generuję propozycje...</div>
+  <div id="suggestions">
+    <div class="label">Kliknij aby wstawić temat:</div>
+    <div id="suggestions-list"></div>
+    <p class="hint">Kliknięcie wstawi temat do pola "Temat" i zamknie okno.</p>
+  </div>
+  <div id="usage-bar"></div>
+  <div id="error"></div>
+  <script src="subject.js"></script>
+</body>
+</html>

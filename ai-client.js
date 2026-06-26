@@ -1,5 +1,60 @@
 "use strict";
 
+// ── PRICING (USD per 1M tokens) ───────────────────────────────────────────────
+const PRICING = {
+  openai: {
+    "gpt-4o-mini":  { in: 0.15,  out: 0.60  },
+    "gpt-4o":       { in: 5.00,  out: 15.00 },
+    "gpt-4-turbo":  { in: 10.00, out: 30.00 },
+    "o1-mini":      { in: 1.10,  out: 4.40  },
+  },
+  anthropic: {
+    "claude-haiku-4-5-20251001": { in: 0.80,  out: 4.00  },
+    "claude-sonnet-4-6":         { in: 3.00,  out: 15.00 },
+    "claude-opus-4-8":           { in: 15.00, out: 75.00 },
+  },
+  gemini: {
+    "gemini-1.5-flash": { in: 0.075, out: 0.30  },
+    "gemini-1.5-pro":   { in: 3.50,  out: 10.50 },
+    "gemini-2.0-flash": { in: 0.10,  out: 0.40  },
+  },
+  grok: {
+    "grok-2":   { in: 2.00, out: 10.00 },
+    "grok-3":   { in: 3.00, out: 15.00 },
+  },
+  groq: {
+    "llama-3.3-70b-versatile": { in: 0.59, out: 0.79 },
+    "mixtral-8x7b-32768":      { in: 0.27, out: 0.27 },
+  },
+  openrouter: {},
+  ollama:     {},
+};
+
+// ── TOKEN UTILITIES ───────────────────────────────────────────────────────────
+
+function estimateTokens(text) {
+  if (!text) return 0;
+  // ~4 chars/token EN, ~3 chars/token PL — use 3.5 as average
+  return Math.ceil(text.length / 3.5);
+}
+
+function calcCost(providerId, model, inputTokens, outputTokens) {
+  const p = PRICING[providerId]?.[model];
+  if (!p) return null;
+  const cost = (inputTokens * p.in + outputTokens * p.out) / 1_000_000;
+  if (cost < 0.000001) return "$0.00";
+  if (cost < 0.001)    return `$${(cost * 1000).toFixed(3)}m`; // millicents
+  return `$${cost.toFixed(4)}`;
+}
+
+function formatUsage(providerId, model, usage) {
+  if (!usage) return null;
+  const inp = usage.input_tokens  ?? usage.prompt_tokens          ?? 0;
+  const out = usage.output_tokens ?? usage.completion_tokens      ?? 0;
+  const cost = calcCost(providerId, model, inp, out);
+  return { inp, out, total: inp + out, cost };
+}
+
 const AI_PROVIDERS = {
   openai:     { type: "openai-compat", baseUrl: "https://api.openai.com/v1" },
   grok:       { type: "openai-compat", baseUrl: "https://api.x.ai/v1" },
@@ -82,7 +137,12 @@ async function* _streamOpenAICompat({ provider, apiKey, model, systemPrompt, use
   }
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: "POST", headers,
-    body: JSON.stringify({ model, messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userMessage }], max_tokens: 2048, temperature: 0.7, stream: true })
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userMessage }],
+      max_tokens: 2048, temperature: 0.7, stream: true,
+      stream_options: { include_usage: true }
+    })
   });
   if (!response.ok) { const err = await response.json().catch(() => ({})); throw new Error(err.error?.message || `Błąd HTTP ${response.status}`); }
 
@@ -98,7 +158,12 @@ async function* _streamOpenAICompat({ provider, apiKey, model, systemPrompt, use
     for (const line of lines) {
       const trimmed = line.replace(/^data:\s*/, "");
       if (!trimmed || trimmed === "[DONE]") continue;
-      try { const chunk = JSON.parse(trimmed).choices[0]?.delta?.content; if (chunk) yield chunk; } catch {}
+      try {
+        const json = JSON.parse(trimmed);
+        const chunk = json.choices[0]?.delta?.content;
+        if (chunk) yield chunk;
+        if (json.usage) yield { __usage: json.usage };
+      } catch {}
     }
   }
 }
@@ -124,7 +189,11 @@ async function* _streamAnthropic({ provider, apiKey, model, systemPrompt, userMe
     for (const line of lines) {
       if (!line.startsWith("data:")) continue;
       const data = line.slice(5).trim();
-      try { const json = JSON.parse(data); if (json.type === "content_block_delta") yield json.delta?.text || ""; } catch {}
+      try {
+        const json = JSON.parse(data);
+        if (json.type === "content_block_delta") yield json.delta?.text || "";
+        if (json.type === "message_delta" && json.usage) yield { __usage: json.usage };
+      } catch {}
     }
   }
 }
