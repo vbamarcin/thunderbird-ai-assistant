@@ -1,142 +1,215 @@
-# AI Email Assistant for Thunderbird
+# 🤖 AI Email Assistant for Thunderbird
 
-> 🇵🇱 [Polski](#polski) | 🇬🇧 [English](#english)
+> **Write smarter emails, faster — directly in Mozilla Thunderbird**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](https://github.com/vbamarcin/thunderbird-ai-assistant/releases)
+[![Thunderbird](https://img.shields.io/badge/Thunderbird-115%2B-orange.svg)](https://www.thunderbird.net)
+[![Free](https://img.shields.io/badge/Free-100%25-brightgreen.svg)](#supported-ai-providers)
+
+**AI Email Assistant** is a free, open-source Thunderbird extension that integrates AI directly into your email compose window. No subscriptions, no data collection — just bring your own API key and start writing better emails in seconds.
 
 ---
 
-## English
+## ✨ Why Use AI Email Assistant?
 
-A Thunderbird extension that integrates AI directly into the email compose window. Rewrite selected text in different styles, generate complete emails from a description, translate emails, and more — all powered by your choice of AI provider.
+- 📧 **Stop agonizing over wording** — select any text and rewrite it in seconds
+- ⏱️ **Save hours every week** — generate complete professional emails from a short description
+- 🌐 **Break language barriers** — translate emails to 7 languages instantly
+- 💡 **Never blank on subject lines** — AI suggests 3 options based on your email content
+- 🔒 **100% private** — your emails never leave your computer (except to your chosen AI provider)
+- 💸 **Costs pennies** — GPT-4o-mini costs ~$0.0001 per email; Gemini and Groq are **free**
 
-### Features
+---
 
-- ✏️ **Rewrite** — Select any text and rewrite it in a chosen style (formal, casual, IT jargon, humorous)
-- ✨ **Write for me** — Describe what the email should say; AI writes the full draft
-- 🌐 **Translate** — Translate email content to PL/EN/DE/FR/ES/UK/RU
-- 💬 **Refine** — After generation, add a comment to iteratively improve the result
-- ⚡ **Streaming** — Text appears live, character by character
-- 📋 **History** — Last 50 operations stored locally (Settings → History tab)
-- 🔒 **Encrypted API keys** — AES-256-GCM encryption (Settings → Advanced)
-- 🔄 **Style sync** — Sync writing styles across devices via Thunderbird Sync
-- 🧵 **Thread context** — Automatically detects quoted reply text for better AI context
-- 🌍 **PL/EN UI** — Interface and prompts adapt to Thunderbird's language setting
+## 🚀 Features
 
-### Supported AI Providers
+| Feature | Description |
+|---------|-------------|
+| ✏️ **Rewrite** | Select text → choose a style → AI rewrites it live |
+| ✨ **Write for me** | Describe what you need → full email generated instantly |
+| 🌐 **Translate** | PL · EN · DE · FR · ES · UK · RU |
+| 💡 **Subject generator** | AI suggests 3 subject lines — click to insert |
+| 💬 **Refine** | Not happy? Add a comment and AI improves the result |
+| ⚡ **Live streaming** | Text appears character by character (no waiting) |
+| 🖱️ **Right-click menu** | All AI actions available via context menu |
+| ⌨️ **Keyboard shortcut** | `Ctrl+Shift+Space` opens AI popup instantly |
+| 🔢 **Token counter** | See cost estimate after every generation |
+| 📋 **History** | Last 50 operations stored locally |
+| 🔒 **Encrypted keys** | AES-256-GCM encryption for stored API keys |
+| 🌍 **PL/EN UI** | Interface auto-adapts to Thunderbird's language |
 
-| Provider | Type | Free tier |
-|----------|------|-----------|
-| [OpenAI (GPT)](https://platform.openai.com) | Cloud | ❌ Pay-as-you-go |
-| [Anthropic (Claude)](https://console.anthropic.com) | Cloud | ❌ Pay-as-you-go |
-| [Google Gemini](https://aistudio.google.com/app/apikey) | Cloud | ✅ Free tier |
-| [xAI (Grok)](https://console.x.ai) | Cloud | Limited free |
-| [Groq](https://console.groq.com/keys) | Cloud | ✅ Free tier |
-| [OpenRouter](https://openrouter.ai/keys) | Aggregator | Varies |
-| [Ollama](https://ollama.com) | Local | ✅ Fully free |
+### Built-in writing styles
+- **Oficjalnie / Formal** — professional, polite, no slang
+- **Język IT / Technical** — precise, uses English tech terms
+- **Na luzie / Casual** — friendly, conversational
+- **Z humorem / Humorous** — warm, adds a touch of personality
+- ➕ **Add your own** — unlimited custom styles in Settings
 
-### Installation
+---
 
-1. Download the latest `.xpi` file from [Releases](../../releases)
-2. In Thunderbird: **Tools → Add-ons and Themes → ⚙ gear icon → Install Add-on From File**
-3. Select the downloaded `.xpi` file
-4. Restart Thunderbird
-5. Open a new compose window — the **AI** button will appear in the toolbar
-6. Go to **AI → Settings** to enter your API key
+## 🔌 Supported AI Providers
 
-> ⚠️ After installation, always open a **new** compose window (existing ones won't have the AI button).
+Use any of these — **Gemini Flash and Groq are completely free**:
 
-### Usage
+| Provider | Free Tier | Best For |
+|----------|-----------|----------|
+| 🟢 [Google Gemini](https://aistudio.google.com/app/apikey) | ✅ **Free** | Daily use, fast |
+| 🟢 [Groq](https://console.groq.com/keys) | ✅ **Free** | Ultra-fast responses |
+| 🟡 [OpenAI (GPT-4o mini)](https://platform.openai.com) | ~$0.0001/email | Best quality |
+| 🟡 [Anthropic (Claude)](https://console.anthropic.com) | ~$0.0002/email | Long emails |
+| 🟡 [xAI (Grok)](https://console.x.ai) | Limited free | Fast |
+| 🟡 [OpenRouter](https://openrouter.ai/keys) | Varies | Access to 100+ models |
+| 🟢 [Ollama (local)](https://ollama.com) | ✅ **100% free** | Complete privacy |
 
-#### Rewrite selected text
-1. Write your email, select a fragment
-2. Click the **AI** toolbar button
-3. Choose a style → AI rewrites the selection live
-4. Edit if needed → click **Accept**
+> 💡 **New to AI APIs?** Start with **Google Gemini** — create a free API key in 2 minutes at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey), no credit card required.
 
-#### Write from scratch
-1. Open a new compose window
-2. Click **AI → ✨ Write for me...**
-3. Describe what the email should contain
-4. Choose a style → click **Generate**
-5. Click **✓ Insert in email**
+---
 
-#### Translate
-1. Click **AI → 🌐 Translate email...**
-2. Choose target language
-3. Click **Translate** → click **✓ Insert in email**
+## 📥 Installation
 
-### Development
+### Quick Install (recommended)
+
+1. [**⬇️ Download the latest .xpi**](https://github.com/vbamarcin/thunderbird-ai-assistant/releases/latest/download/ai-email-assistant-0.4.0.xpi)
+2. Open Thunderbird → **Tools → Add-ons and Themes**
+3. Click the **⚙ gear icon** → **Install Add-on From File...**
+4. Select the downloaded `.xpi` file → click **Add**
+5. **Restart Thunderbird**
+6. Open a **new compose window** — the 🤖 AI button appears in the toolbar
+
+> ⚠️ Always open a **new** compose window after installation. Old windows won't show the button.
+
+### First-time Setup (2 minutes)
+
+1. Click **🤖 AI** in the compose toolbar → **⚙ Settings**
+2. Select your AI provider from the dropdown
+3. Paste your API key
+4. Click **Test** → you should see ✓ OK
+5. Click **Save** — you're ready!
+
+---
+
+## 📖 How to Use
+
+### Rewrite selected text
+```
+1. Write your email draft
+2. Select the text you want to improve
+3. Click the 🤖 AI button (or right-click → AI)
+4. Choose a style (Formal / Casual / Technical / etc.)
+5. Review the result → click ✓ Accept
+```
+
+### Write a complete email from scratch
+```
+1. Open New Message window
+2. Click 🤖 AI → ✨ Write for me...
+3. Type a short description: "sick day notification for tomorrow"
+4. Choose a style → click Generate ✨
+5. Click ✓ Insert in email
+```
+
+### Generate subject line suggestions
+```
+1. Write your email content
+2. Click 🤖 AI → 💡 Suggest subject...
+3. AI proposes 3 options
+4. Click your favorite — it's inserted automatically
+```
+
+### Keyboard shortcut
+Press `Ctrl+Shift+Space` in any compose window to open the AI menu instantly.
+
+### Right-click anywhere in the email body
+Context menu includes all AI actions — no need to click the toolbar button.
+
+---
+
+## 🔧 Development
 
 ```bash
-git clone https://github.com/mkraszew/thunderbird-ai-assistant
+# Clone
+git clone https://github.com/vbamarcin/thunderbird-ai-assistant
 cd thunderbird-ai-assistant
 
-# Load in Thunderbird (dev mode, no XPI needed):
+# Load in Thunderbird (no XPI needed for development):
 # Tools → Add-ons → Debug Add-ons → Load Temporary Add-on → select manifest.json
+# Changes take effect after clicking "Reload" — no reinstall needed
 
-# Build .xpi:
+# Build .xpi for distribution:
 python pack.sh
 ```
 
-### File Structure
-
+### Project structure
 ```
-├── manifest.json          # WebExtension manifest (v2)
-├── ai-client.js           # AI provider abstraction + streaming generators
-├── background.js          # Main logic, history, crypto, port streaming
+├── manifest.json          # WebExtension manifest v2
+├── ai-client.js           # AI providers, streaming, token counting
+├── background.js          # Core logic, history, encryption, context menu
 ├── compose-script.js      # Injected into compose windows
-├── popup/                 # Main toolbar popup (style list + actions)
-├── result-popup/          # Rewrite result with streaming + Refine button
-├── write-popup/           # "Write for me" with streaming + Refine button
-├── translate-popup/       # Translation popup
-├── options/               # Settings page (providers, styles, history, advanced)
-├── icons/                 # Extension icons
-└── _locales/              # i18n: pl, en
+├── popup/                 # Main AI menu popup
+├── result-popup/          # Rewrite result with streaming + Refine
+├── write-popup/           # "Write for me" with streaming + Refine
+├── translate-popup/       # Translation window
+├── subject-popup/         # Subject line generator
+├── options/               # Settings: providers, styles, history, advanced
+├── icons/                 # 16/32/48/64px icons
+└── _locales/pl, en/       # Internationalization
 ```
-
-### License
-
-MIT — free for personal and commercial use. See [LICENSE](LICENSE).
 
 ---
 
-## Polski
+## 🤝 Contributing
 
-Rozszerzenie do Thunderbirda integrujące AI bezpośrednio w oknie tworzenia wiadomości. Przepisuj zaznaczony tekst w różnych stylach, generuj gotowe emaile z opisu, tłumacz wiadomości i wiele więcej — wszystko przy użyciu wybranego dostawcy AI.
+Pull requests are welcome! Areas where contributions would be especially valuable:
 
-### Funkcje
+- 📸 **Screenshots / GIFs** showing the extension in action
+- 🌍 **Translations** — add your language to `_locales/`
+- 🔌 **New AI providers** — add to `ai-client.js`
+- 🐛 **Bug reports** — open an [issue](https://github.com/vbamarcin/thunderbird-ai-assistant/issues)
+- 💡 **Feature ideas** — open a [discussion](https://github.com/vbamarcin/thunderbird-ai-assistant/discussions)
 
-- ✏️ **Przepisz** — Zaznacz dowolny fragment i przepisz go w wybranym stylu (oficjalny, na luzie, język IT, z humorem)
-- ✨ **Napisz za mnie** — Opisz co ma zawierać email; AI pisze pełną wersję roboczą
-- 🌐 **Tłumacz** — Przetłumacz email na PL/EN/DE/FR/ES/UK/RU
-- 💬 **Popraw** — Po wygenerowaniu dodaj komentarz, aby iteracyjnie ulepszyć wynik
-- ⚡ **Streaming** — Tekst pojawia się na żywo, znak po znaku
-- 📋 **Historia** — Ostatnie 50 operacji (Ustawienia → zakładka Historia)
-- 🔒 **Szyfrowanie kluczy API** — AES-256-GCM (Ustawienia → Zaawansowane)
-- 🔄 **Synchronizacja stylów** — Synchronizacja stylów przez Thunderbird Sync
-- 🧵 **Kontekst wątku** — Automatyczne wykrywanie cytowanego tekstu odpowiedzi
-- 🌍 **UI PL/EN** — Interfejs i prompty dostosowują się do języka Thunderbirda
+---
 
-### Obsługiwani dostawcy AI
+## 🔒 Privacy
 
-| Dostawca | Typ | Bezpłatny tier |
-|----------|-----|----------------|
-| [OpenAI (GPT)](https://platform.openai.com) | Chmura | ❌ Pay-as-you-go |
-| [Anthropic (Claude)](https://console.anthropic.com) | Chmura | ❌ Pay-as-you-go |
-| [Google Gemini](https://aistudio.google.com/app/apikey) | Chmura | ✅ Bezpłatny |
-| [xAI (Grok)](https://console.x.ai) | Chmura | Ograniczony bezpłatny |
-| [Groq](https://console.groq.com/keys) | Chmura | ✅ Bezpłatny |
-| [OpenRouter](https://openrouter.ai/keys) | Agregator | Zależy od modelu |
-| [Ollama](https://ollama.com) | Lokalny | ✅ W pełni bezpłatny |
+- ✅ No telemetry, no analytics, no tracking
+- ✅ Your emails are only sent to the AI provider you choose
+- ✅ API keys stored locally (optionally encrypted with AES-256-GCM)
+- ✅ History stored locally, never synced to external servers
+- ✅ Open source — audit the code yourself
 
-### Instalacja
+---
 
-1. Pobierz najnowszy plik `.xpi` z sekcji [Releases](../../releases)
-2. W Thunderbirdzie: **Narzędzia → Dodatki i motywy → ⚙ koło zębate → Zainstaluj dodatek z pliku**
-3. Wskaż pobrany plik `.xpi`
-4. Zrestartuj Thunderbirda
-5. Otwórz nowe okno tworzenia wiadomości — przycisk **AI** pojawi się na pasku narzędzi
-6. Wejdź w **AI → Ustawienia** i wprowadź klucz API
+## 📄 License
 
-### Licencja
+**MIT License** — free for personal and commercial use. See [LICENSE](LICENSE).
 
-MIT — bezpłatne do użytku osobistego i komercyjnego.
+---
+
+## 🇵🇱 Polski opis
+
+**AI Email Assistant** to darmowe, open-source rozszerzenie do Thunderbirda integrujące AI bezpośrednio w oknie tworzenia wiadomości.
+
+**Główne funkcje:**
+- ✏️ Przepisz zaznaczony fragment w wybranym stylu
+- ✨ Napisz email od zera na podstawie krótkiego opisu
+- 🌐 Tłumacz emaile (PL/EN/DE/FR/ES/UK/RU)
+- 💡 Generator tematu wiadomości (3 propozycje AI)
+- 💬 Popraw wynik z komentarzem
+- ⚡ Streaming — tekst pojawia się na żywo
+- 🖱️ Menu kontekstowe (prawy klik w treści)
+- ⌨️ Skrót klawiszowy `Ctrl+Shift+Space`
+- 🔢 Licznik tokenów i szacowany koszt
+- 🔒 Szyfrowanie kluczy API (AES-256-GCM)
+
+**Obsługiwani dostawcy AI:** OpenAI, Anthropic, Google Gemini, xAI Grok, Groq, OpenRouter, Ollama
+
+**Google Gemini i Groq są całkowicie bezpłatne.** Ollama działa lokalnie — zero kosztów, zero danych w chmurze.
+
+[⬇️ Pobierz najnowszą wersję](https://github.com/vbamarcin/thunderbird-ai-assistant/releases/latest)
+
+---
+
+<p align="center">
+  <strong>⭐ If this saves you time, please star the repo — it helps others find it! ⭐</strong>
+</p>
