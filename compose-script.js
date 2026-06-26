@@ -1,8 +1,22 @@
 "use strict";
 
 (async () => {
+  // Zachowaj ostatnią selekcję — popup kradnie fokus i niszczy zaznaczenie
+  let _savedSelection = "";
+  let _savedRange     = null;
+
+  document.addEventListener("selectionchange", () => {
+    const sel = window.getSelection();
+    const text = sel?.toString() ?? "";
+    if (text.length > 0) {
+      _savedSelection = text;
+      _savedRange = (sel.rangeCount > 0) ? sel.getRangeAt(0).cloneRange() : null;
+    }
+  });
+
   function getSelectedText() {
-    return window.getSelection()?.toString() ?? "";
+    const live = window.getSelection()?.toString() ?? "";
+    return live.length > 0 ? live : _savedSelection;
   }
 
   function getFullBodyText() {
@@ -61,9 +75,11 @@
   }
 
   function replaceSelectedText(newText) {
+    // Użyj zapisanego range jeśli bieżące zaznaczenie zostało utracone przez fokus
     const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0 || selection.toString() === "") return false;
-    const range = selection.getRangeAt(0);
+    const hasLive = selection && selection.rangeCount > 0 && selection.toString().length > 0;
+    const range = hasLive ? selection.getRangeAt(0) : _savedRange;
+    if (!range) return false;
     range.deleteContents();
     const { fragment, lastNode } = textToFragment(newText);
     range.insertNode(fragment);
